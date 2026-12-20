@@ -11,7 +11,27 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <main class="auth-screen hidden" id="authScreen">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="StudyMate home"><span class="brand-mark">S</span><span>studymate<span class="brand-dot">.</span></span></a>
+      <h1 id="authTitle">Welcome back<span class="accent">.</span></h1>
+      <p class="subheading" id="authSubtitle">Log in to open your study space.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Log in or sign up">
+        <button type="button" class="auth-tab active" data-auth="login" role="tab" aria-selected="true">Log in</button>
+        <button type="button" class="auth-tab" data-auth="signup" role="tab" aria-selected="false">Sign up</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div id="nameField" class="hidden"><label for="authName">Name</label><input id="authName" class="text-input" autocomplete="name" maxlength="80" placeholder="Your name" /></div>
+        <label for="authEmail">Email</label><input id="authEmail" class="text-input" type="email" autocomplete="email" placeholder="you@example.com" />
+        <label for="authPassword">Password</label><input id="authPassword" class="text-input" type="password" autocomplete="current-password" placeholder="At least 8 characters" />
+        <p class="form-error hidden" id="authError" role="alert"></p>
+        <button class="primary-btn auth-submit" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <p class="helper-text">Your notes, flashcards and plans are saved to your account, so you can pick up on any device.</p>
+    </div>
+  </main>
+
+  <div class="app-shell hidden" id="appShell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="StudyMate home"><span class="brand-mark">S</span><span>studymate<span class="brand-dot">.</span></span></a>
       <div class="side-label">WORKSPACE</div>
@@ -24,7 +44,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="upgrade-card"><div class="upgrade-icon">✦</div><strong>Make progress, one day at a time.</strong><p>Your personal space to learn, revise and stay organised.</p></div>
-        <div class="profile"><div class="avatar">S</div><div><strong>Student workspace</strong><small>Personal account</small></div><span class="more">···</span></div>
+        <div class="profile"><div class="avatar" id="profileAvatar">S</div><div class="profile-text"><strong id="profileName">Student</strong><small id="profileEmail"></small></div><button class="text-btn logout-btn" id="logoutBtn" type="button">Log out</button></div>
       </div>
     </aside>
 
@@ -32,11 +52,12 @@
       <header class="topbar">
         <button class="mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button>
         <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div>
-        <div class="top-actions"><span class="today-label" id="todayLabel"></span><div class="top-avatar">S</div></div>
+        <div class="top-actions"><span class="today-label" id="todayLabel"></span><div class="top-avatar" id="topAvatar">S</div></div>
       </header>
 
       <section class="view active-view" id="dashboardView">
         <div class="welcome-row"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h1>Good to see you<span class="accent">.</span></h1><p class="subheading">A little progress every day adds up. What are we learning today?</p></div><button class="primary-btn" data-go="notes">＋ Add new notes</button></div>
+        <div class="sample-banner hidden" id="sampleBanner"><div><strong>New here?</strong><p>Load a sample note, a few flashcards and some study sessions to see how StudyMate works.</p></div><button class="secondary-btn" id="loadSample" type="button">Load sample data</button></div>
         <div class="stat-grid">
           <article class="stat-card"><div class="stat-top"><span>Notes saved</span><span class="stat-icon lilac">▤</span></div><strong id="notesCount">0</strong><small>Your learning materials</small></article>
           <article class="stat-card"><div class="stat-top"><span>Quizzes created</span><span class="stat-icon peach">✳</span></div><strong id="quizCount">0</strong><small>Practice makes progress</small></article>
@@ -72,7 +93,7 @@
           <button class="primary-btn" id="generateQuiz">Generate practice quiz</button>
           <div id="quizArea" class="quiz-area"></div>
         </div>
-        <p class="helper-text">The first version creates simple questions from sentences in your notes. More advanced AI-generated questions are planned.</p>
+        <p class="helper-text">Questions are fill-in-the-blank prompts built from key terms in your notes. AI-generated questions are planned.</p>
       </section>
 
       <section class="view" id="flashcardsView">
