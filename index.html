@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="StudyMate — a simple workspace for notes, revision, flashcards and study planning." />
+  <title>StudyMate — Your study space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="StudyMate home"><span class="brand-mark">S</span><span>studymate<span class="brand-dot">.</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="notes"><span>▤</span> My notes</button>
+        <button class="nav-item" data-view="quiz"><span>✳</span> Quiz studio</button>
+        <button class="nav-item" data-view="flashcards"><span>▣</span> Flashcards</button>
+        <button class="nav-item" data-view="planner"><span>▦</span> Study planner</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="upgrade-card"><div class="upgrade-icon">✦</div><strong>Make progress, one day at a time.</strong><p>Your personal space to learn, revise and stay organised.</p></div>
+        <div class="profile"><div class="avatar">S</div><div><strong>Student workspace</strong><small>Personal account</small></div><span class="more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div>
+        <div class="top-actions"><span class="today-label" id="todayLabel"></span><div class="top-avatar">S</div></div>
+      </header>
+
+      <section class="view active-view" id="dashboardView">
+        <div class="welcome-row"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h1>Good to see you<span class="accent">.</span></h1><p class="subheading">A little progress every day adds up. What are we learning today?</p></div><button class="primary-btn" data-go="notes">＋ Add new notes</button></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Notes saved</span><span class="stat-icon lilac">▤</span></div><strong id="notesCount">0</strong><small>Your learning materials</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Quizzes created</span><span class="stat-icon peach">✳</span></div><strong id="quizCount">0</strong><small>Practice makes progress</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Flashcards</span><span class="stat-icon mint">▣</span></div><strong id="cardCount">0</strong><small>Ideas worth remembering</small></article>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">GET STARTED</div><h2>Your study tools</h2></div></div>
+        <div class="tool-grid">
+          <button class="tool-card" data-go="notes"><span class="tool-symbol symbol-lilac">▤</span><strong>Organise your notes</strong><p>Keep your lecture materials in one place.</p><span class="tool-link">Open notes <b>↗</b></span></button>
+          <button class="tool-card" data-go="quiz"><span class="tool-symbol symbol-peach">✳</span><strong>Test your knowledge</strong><p>Turn your notes into quick practice questions.</p><span class="tool-link">Create a quiz <b>↗</b></span></button>
+          <button class="tool-card" data-go="flashcards"><span class="tool-symbol symbol-mint">▣</span><strong>Make it memorable</strong><p>Create flashcards for key terms and ideas.</p><span class="tool-link">Study cards <b>↗</b></span></button>
+          <button class="tool-card" data-go="planner"><span class="tool-symbol symbol-yellow">▦</span><strong>Plan your study time</strong><p>Set small goals and keep track of them.</p><span class="tool-link">View planner <b>↗</b></span></button>
+        </div>
+        <div class="tip-banner"><div class="tip-spark">✦</div><div><strong>A small tip</strong><p>Try explaining a topic in your own words after studying it. If you can teach it simply, you probably understand it.</p></div></div>
+      </section>
+
+      <section class="view" id="notesView">
+        <div class="page-heading"><div><div class="eyebrow">YOUR MATERIALS</div><h1>My notes<span class="accent">.</span></h1><p class="subheading">Save your learning materials and turn them into revision notes.</p></div></div>
+        <div class="content-panel">
+          <label for="noteTitle">Note title</label><input id="noteTitle" class="text-input" placeholder="e.g. Introduction to database systems" />
+          <label for="noteContent">Your notes</label><textarea id="noteContent" class="large-textarea" placeholder="Paste or type your lecture notes here..."></textarea>
+          <div class="button-row"><button class="primary-btn" id="saveNote">Save notes</button><button class="secondary-btn" id="summariseBtn">Create quick summary</button></div>
+          <div class="result-box hidden" id="summaryResult"><div class="result-heading">QUICK SUMMARY <button class="text-btn" id="copySummary">Copy</button></div><p id="summaryText"></p><small>This is a simple browser-based summary. AI-powered summarisation will be added in a later version.</small></div>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">YOUR LIBRARY</div><h2>Saved notes</h2></div></div>
+        <div class="saved-list" id="savedNotes"><div class="empty-state">Your saved notes will appear here.</div></div>
+      </section>
+
+      <section class="view" id="quizView">
+        <div class="page-heading"><div><div class="eyebrow">ACTIVE RECALL</div><h1>Quiz studio<span class="accent">.</span></h1><p class="subheading">Create practice questions from your own study material.</p></div></div>
+        <div class="content-panel">
+          <label for="quizSource">Choose a saved note</label><select id="quizSource" class="text-input"><option value="">Select a note...</option></select>
+          <label for="quizCountSelect">Number of questions</label><select id="quizCountSelect" class="text-input"><option>5</option><option>3</option><option>8</option></select>
+          <button class="primary-btn" id="generateQuiz">Generate practice quiz</button>
+          <div id="quizArea" class="quiz-area"></div>
+        </div>
+        <p class="helper-text">The first version creates simple questions from sentences in your notes. More advanced AI-generated questions are planned.</p>
+      </section>
+
+      <section class="view" id="flashcardsView">
+        <div class="page-heading"><div><div class="eyebrow">REMEMBER MORE</div><h1>Flashcards<span class="accent">.</span></h1><p class="subheading">Make quick cards for definitions, concepts and key facts.</p></div></div>
+        <div class="content-panel">
+          <div class="two-fields"><div><label for="cardFront">Term or question</label><input id="cardFront" class="text-input" placeholder="What is a database?" /></div><div><label for="cardBack">Definition or answer</label><input id="cardBack" class="text-input" placeholder="An organised collection of data..." /></div></div>
+          <button class="primary-btn" id="addCard">＋ Add flashcard</button>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">YOUR DECK</div><h2>Cards to review</h2></div><span class="muted" id="flashcardCount">0 cards</span></div>
+        <div class="flashcard-grid" id="flashcardGrid"><div class="empty-state">Your flashcards will appear here.</div></div>
+      </section>
+
+      <section class="view" id="plannerView">
+        <div class="page-heading"><div><div class="eyebrow">STAY CONSISTENT</div><h1>Study planner<span class="accent">.</span></h1><p class="subheading">Break your goals into manageable study sessions.</p></div></div>
+        <div class="content-panel">
+          <div class="two-fields"><div><label for="taskName">What do you want to study?</label><input id="taskName" class="text-input" placeholder="e.g. Revise lecture 3" /></div><div><label for="taskDate">Study date</label><input id="taskDate" class="text-input" type="date" /></div></div>
+          <button class="primary-btn" id="addTask">＋ Add to planner</button>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">YOUR PLAN</div><h2>Upcoming sessions</h2></div></div>
+        <div class="task-list" id="taskList"><div class="empty-state">Your planned sessions will appear here.</div></div>
+      </section>
+      <footer>StudyMate <span>·</span> Built to make learning feel a little easier.</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
