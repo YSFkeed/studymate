@@ -5,7 +5,7 @@ A study workspace for students: save lecture notes, turn them into fill-in-the-b
 **Live demo:** https://studymate-l7uh.onrender.com
 *(The demo runs on a free Render plan, so the first load after a quiet period can take 30+ seconds while the server wakes up.)*
 
-<!-- Add a screenshot or GIF here, e.g. ![StudyMate dashboard](docs/screenshot.png) -->
+**Demo video:** [Watch the 35-second walkthrough](docs/demo.mp4)
 
 ## Features
 - **Accounts:** sign up, log in and log out. Notes, cards and plans are saved per user.
