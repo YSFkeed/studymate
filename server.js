@@ -1,18 +1,20 @@
 
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("Welcome to the StudyMate API!");
-});
+// Serve StudyMate frontend files
+app.use(express.static(__dirname));
 
+// API health check
 app.get("/api/health", (req, res) => {
   res.json({
     status: "success",
@@ -20,6 +22,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Start server
 app.listen(PORT, () => {
-  console.log(`StudyMate server running on port ${PORT}`);
+  console.log(`StudyMate running on port ${PORT}`);
 });
