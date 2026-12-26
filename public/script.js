@@ -420,88 +420,90 @@ function buildBlankQuestions(text, count) {
   return questions;
 }
 
-function renderChoiceQuestion(question, number) {
+function makeCard(title) {
   const card = document.createElement("div");
   card.className = "question-card";
   const heading = document.createElement("strong");
-  heading.textContent = number + ". " + question.question;
+  heading.textContent = title;
   const feedback = document.createElement("p");
   feedback.className = "feedback";
   feedback.setAttribute("aria-live", "polite");
   card.append(heading);
-  question.options.forEach((option, i) => {
+  const mark = (right, message) => {
+    feedback.className = "feedback " + (right ? "good" : "try");
+    feedback.textContent = message;
+    return right;
+  };
+  return { card, feedback, mark };
+}
+
+function renderChoiceQuestion(question, number) {
+  const { card, feedback, mark } = makeCard(number + ". " + question.question);
+  let picked = -1;
+  const buttons = question.options.map((option, i) => {
     const row = document.createElement("div");
     row.className = "answer-row";
     const choice = document.createElement("button");
     choice.type = "button";
     choice.className = "secondary-btn";
-    choice.textContent = option;
+    choice.textContent = "○ " + option;
+    choice.setAttribute("aria-pressed", "false");
     choice.addEventListener("click", () => {
-      const right = i === question.answerIndex;
-      feedback.className = "feedback " + (right ? "good" : "try");
-      feedback.textContent = right ? "✓ Correct! " + question.explanation : "Not quite. Try another option.";
+      picked = i;
+      buttons.forEach((other, j) => {
+        other.textContent = (j === i ? "● " : "○ ") + question.options[j];
+        other.setAttribute("aria-pressed", String(j === i));
+      });
     });
     row.append(choice);
     card.append(row);
+    return choice;
   });
   card.append(feedback);
+  card.answered = () => picked >= 0;
+  card.grade = () => {
+    buttons.forEach((button) => (button.disabled = true));
+    const right = picked === question.answerIndex;
+    const answer = right ? "✓ Correct! " : "✗ The answer is: " + question.options[question.answerIndex] + ". ";
+    return mark(right, answer + question.explanation);
+  };
   return card;
 }
 
 function renderQuestion(question, number) {
-  const card = document.createElement("div");
-  card.className = "question-card";
-
-  const heading = document.createElement("strong");
-  heading.textContent = number + ". Fill in the blank:";
-
+  const { card, feedback, mark } = makeCard(number + ". Fill in the blank:");
   const prompt = document.createElement("p");
   prompt.textContent = question.prompt;
-
-  const row = document.createElement("div");
-  row.className = "answer-row";
-
   const input = document.createElement("input");
   input.className = "text-input";
   input.placeholder = "Your answer";
   input.setAttribute("aria-label", "Answer for question " + number);
   input.autocomplete = "off";
-
-  const check = document.createElement("button");
-  check.type = "button";
-  check.className = "secondary-btn";
-  check.textContent = "Check";
-
-  const reveal = document.createElement("button");
-  reveal.type = "button";
-  reveal.className = "secondary-btn";
-  reveal.textContent = "Reveal";
-
-  const feedback = document.createElement("p");
-  feedback.className = "feedback";
-  feedback.setAttribute("aria-live", "polite");
-
-  const setFeedback = (kind, message) => {
-    feedback.className = "feedback " + kind;
-    feedback.textContent = message;
+  card.append(prompt, input, feedback);
+  card.answered = () => input.value.trim() !== "";
+  card.grade = () => {
+    input.disabled = true;
+    const right = input.value.trim().toLowerCase() === question.answer.toLowerCase();
+    return mark(right, right ? "✓ Correct!" : "✗ The answer is: " + question.answer);
   };
-
-  const checkAnswer = () => {
-    const guess = input.value.trim().toLowerCase();
-    if (!guess) return setFeedback("try", "Type your answer first.");
-    if (guess === question.answer.toLowerCase()) setFeedback("good", "✓ Correct!");
-    else setFeedback("try", "Not quite. Try again, or reveal the answer.");
-  };
-
-  check.addEventListener("click", checkAnswer);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") checkAnswer();
-  });
-  reveal.addEventListener("click", () => setFeedback("reveal", "Answer: " + question.answer));
-
-  row.append(input, check, reveal);
-  card.append(heading, prompt, row, feedback);
   return card;
+}
+
+function addSubmit(host, cards) {
+  const submit = document.createElement("button");
+  submit.type = "button";
+  submit.className = "primary-btn";
+  submit.textContent = "Submit quiz";
+  const score = document.createElement("p");
+  score.setAttribute("role", "status");
+  submit.addEventListener("click", () => {
+    const left = cards.filter((card) => !card.answered()).length;
+    if (left) return (score.textContent = "Answer all questions first (" + left + " left).");
+    const right = cards.filter((card) => card.grade()).length;
+    score.textContent = "You scored " + right + " out of " + cards.length + ".";
+    submit.disabled = true;
+  });
+  host.append(submit, score);
 }
 
 $("generateQuiz").addEventListener(
@@ -531,7 +533,9 @@ $("generateQuiz").addEventListener(
 
       const host = $("quizArea");
       host.innerHTML = '<div class="eyebrow">PRACTICE QUESTIONS</div>';
-      questions.forEach((q, i) => host.append(render(q, i + 1)));
+      const cards = questions.map((q, i) => render(q, i + 1));
+      host.append(...cards);
+      addSubmit(host, cards);
       toast(message);
     } finally {
       button.disabled = false;
