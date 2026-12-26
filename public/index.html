@@ -27,6 +27,12 @@
         <p class="form-error hidden" id="authError" role="alert"></p>
         <button class="primary-btn auth-submit" id="authSubmit" type="submit">Log in</button>
       </form>
+      <button type="button" class="secondary-btn" id="forgotLink">Forgot password?</button>
+      <form id="resetForm" class="hidden" novalidate>
+        <label for="resetInput" id="resetLabel">Email</label><input id="resetInput" class="text-input" />
+        <p class="helper-text" id="resetStatus" role="status"></p>
+        <button class="primary-btn auth-submit" id="resetSubmit" type="submit">Send reset link</button>
+      </form>
       <p class="helper-text">Your notes, flashcards and plans are saved to your account, so you can pick up on any device.</p>
     </div>
   </main>

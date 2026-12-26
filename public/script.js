@@ -695,7 +695,49 @@ $("addTask").addEventListener(
 /* ------------------------------------------------------------------ *
  * Start: restore the session if there is one
  * ------------------------------------------------------------------ */
+let resetToken = new URLSearchParams(location.hash.slice(1)).get("reset");
+
+function openReset() {
+  const choosing = Boolean(resetToken);
+  $("authForm").classList.add("hidden");
+  document.querySelector(".auth-tabs").classList.add("hidden");
+  $("forgotLink").textContent = "Back to log in";
+  $("resetForm").classList.remove("hidden");
+  $("authTitle").textContent = "Reset password";
+  $("authSubtitle").textContent = choosing ? "Choose a new password." : "We'll email you a reset link.";
+  $("resetLabel").textContent = choosing ? "New password" : "Email";
+  $("resetInput").type = choosing ? "password" : "email";
+  $("resetInput").autocomplete = choosing ? "new-password" : "email";
+  $("resetSubmit").textContent = choosing ? "Save new password" : "Send reset link";
+}
+
+$("forgotLink").addEventListener("click", () => {
+  if ($("resetForm").classList.contains("hidden")) return openReset();
+  location.href = location.pathname;
+});
+
+$("resetForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const value = $("resetInput").value;
+  $("resetSubmit").disabled = true;
+  try {
+    const body = resetToken ? { token: resetToken, password: value } : { email: value.trim() };
+    const { message } = await api(resetToken ? "/auth/reset" : "/auth/forgot", { method: "POST", body });
+    $("resetStatus").textContent = message;
+    $("resetInput").value = "";
+    if (resetToken) history.replaceState(null, "", location.pathname);
+  } catch (err) {
+    $("resetStatus").textContent = err.message;
+  } finally {
+    $("resetSubmit").disabled = false;
+  }
+});
+
 (async function boot() {
+  if (resetToken) {
+    showAuth();
+    return openReset();
+  }
   try {
     const { user } = await api("/auth/me");
     await enterApp(user);
