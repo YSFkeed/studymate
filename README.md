@@ -3,7 +3,6 @@
 A study workspace for students: save lecture notes, turn them into fill-in-the-blank quizzes, make flashcards and plan study sessions. Every user has their own account, so their work follows them across devices.
 
 **Live demo:** https://studymate-one-ruddy.vercel.app
-*(The demo runs on a free Render plan, so the first load after a quiet period can take 30+ seconds while the server wakes up.)*
 
 <!-- Add a screenshot or GIF here, e.g. ![StudyMate dashboard](docs/screenshot.png) -->
 
