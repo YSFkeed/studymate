@@ -536,6 +536,7 @@ $("generateQuiz").addEventListener(
       const cards = questions.map((q, i) => render(q, i + 1));
       host.append(...cards);
       addSubmit(host, cards);
+      if (questions.length < count) message = "Only " + questions.length + " questions could be made from this note.";
       toast(message);
     } finally {
       button.disabled = false;

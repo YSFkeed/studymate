@@ -32,7 +32,7 @@ router.post("/quiz/ai", async (req, res) => {
   if (!key) return res.status(503).json({ error: "AI quizzes are not set up yet." });
 
   const noteId = Number(req.body?.noteId);
-  const count = [3, 5, 8].includes(req.body?.count) ? req.body.count : 5;
+  const count = Number.isInteger(req.body?.count) && req.body.count >= 1 && req.body.count <= 20 ? req.body.count : 5;
   if (!Number.isInteger(noteId) || noteId < 1 || noteId > 2147483647) {
     return res.status(400).json({ error: "Invalid note." });
   }
