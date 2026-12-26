@@ -25,7 +25,10 @@ router.post("/forgot", resetLimiter, async (req, res) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
   const done = { message: "If that email has an account, a reset link is on its way. Check your spam folder too." };
   const user = (await pool.query("SELECT id FROM users WHERE email = $1", [email])).rows[0];
-  if (!user) return res.json(done);
+  if (!user) {
+    console.log("Reset: no account for that email");
+    return res.json(done);
+  }
 
   const token = crypto.randomBytes(32).toString("hex");
   await pool.query("DELETE FROM password_resets WHERE user_id = $1", [user.id]);
@@ -34,7 +37,7 @@ router.post("/forgot", resetLimiter, async (req, res) => {
     [sha256(token), user.id]
   );
   try {
-    await nodemailer
+    const info = await nodemailer
       .createTransport({ service: "gmail", auth: { user: SMTP_USER, pass: SMTP_PASS } })
       .sendMail({
         from: `StudyMate <${SMTP_USER}>`,
@@ -42,6 +45,7 @@ router.post("/forgot", resetLimiter, async (req, res) => {
         subject: "Reset your StudyMate password",
         text: `Choose a new password here (valid for 30 minutes):\n${APP_URL}/#reset=${token}\n\nIf you didn't ask for this, ignore this email.`,
       });
+    console.log("Reset: email accepted by Gmail", info.response);
   } catch (err) {
     console.error("Reset email failed:", err.message);
   }
