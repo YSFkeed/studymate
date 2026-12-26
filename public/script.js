@@ -420,6 +420,34 @@ function buildBlankQuestions(text, count) {
   return questions;
 }
 
+function renderChoiceQuestion(question, number) {
+  const card = document.createElement("div");
+  card.className = "question-card";
+  const heading = document.createElement("strong");
+  heading.textContent = number + ". " + question.question;
+  const feedback = document.createElement("p");
+  feedback.className = "feedback";
+  feedback.setAttribute("aria-live", "polite");
+  card.append(heading);
+  question.options.forEach((option, i) => {
+    const row = document.createElement("div");
+    row.className = "answer-row";
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.className = "secondary-btn";
+    choice.textContent = option;
+    choice.addEventListener("click", () => {
+      const right = i === question.answerIndex;
+      feedback.className = "feedback " + (right ? "good" : "try");
+      feedback.textContent = right ? "✓ Correct! " + question.explanation : "Not quite. Try another option.";
+    });
+    row.append(choice);
+    card.append(row);
+  });
+  card.append(feedback);
+  return card;
+}
+
 function renderQuestion(question, number) {
   const card = document.createElement("div");
   card.className = "question-card";
@@ -482,13 +510,32 @@ $("generateQuiz").addEventListener(
     const note = state.notes.find((n) => String(n.id) === $("quizSource").value);
     if (!note) return toast("Choose a saved note first");
 
-    const questions = buildBlankQuestions(note.content, Number($("quizCountSelect").value));
-    if (!questions.length) return toast("Add a few longer, complete sentences to your note");
+    const count = Number($("quizCountSelect").value);
+    const button = $("generateQuiz");
+    let questions = [];
+    let render = renderQuestion;
+    let message = "Practice questions created";
+    button.disabled = true;
+    try {
+      if ($("useAi").checked) {
+        try {
+          ({ questions } = await api("/quiz/ai", { method: "POST", body: { noteId: note.id, count } }));
+          render = renderChoiceQuestion;
+          message = "AI quiz created. Check answers against your notes.";
+        } catch (error) {
+          message = error.message + " Showing a fill-in-the-blank quiz instead.";
+        }
+      }
+      if (!questions.length) questions = buildBlankQuestions(note.content, count);
+      if (!questions.length) return toast("Add a few longer, complete sentences to your note");
 
-    const host = $("quizArea");
-    host.innerHTML = '<div class="eyebrow">PRACTICE QUESTIONS</div>';
-    questions.forEach((q, i) => host.append(renderQuestion(q, i + 1)));
-    toast("Practice questions created");
+      const host = $("quizArea");
+      host.innerHTML = '<div class="eyebrow">PRACTICE QUESTIONS</div>';
+      questions.forEach((q, i) => host.append(render(q, i + 1)));
+      toast(message);
+    } finally {
+      button.disabled = false;
+    }
 
     await api("/quizzes", { method: "POST", body: { noteId: note.id } });
     state.quizCount += 1;

@@ -90,10 +90,11 @@
         <div class="content-panel">
           <label for="quizSource">Choose a saved note</label><select id="quizSource" class="text-input"><option value="">Select a note...</option></select>
           <label for="quizCountSelect">Number of questions</label><select id="quizCountSelect" class="text-input"><option>5</option><option>3</option><option>8</option></select>
+          <label><input type="checkbox" id="useAi"> Use AI (sends this note to Google, which may use it to improve its products; leave off for private notes)</label>
           <button class="primary-btn" id="generateQuiz">Generate practice quiz</button>
           <div id="quizArea" class="quiz-area"></div>
         </div>
-        <p class="helper-text">Questions are fill-in-the-blank prompts built from key terms in your notes. AI-generated questions are planned.</p>
+        <p class="helper-text">Without AI, questions are fill-in-the-blank prompts built from key terms in your notes. AI questions can be wrong.</p>
       </section>
 
       <section class="view" id="flashcardsView">

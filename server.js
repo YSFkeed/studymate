@@ -9,6 +9,7 @@ const { rateLimit } = require("express-rate-limit");
 const { pool, initDb } = require("./db");
 const authRoutes = require("./routes/auth");
 const dataRoutes = require("./routes/data");
+const quizRoutes = require("./routes/quiz");
 
 const isProd = process.env.NODE_ENV === "production";
 const PORT = process.env.PORT || 3000;
@@ -92,6 +93,7 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api", quizRoutes);
 app.use("/api", dataRoutes);
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));
 

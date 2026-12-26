@@ -55,6 +55,13 @@ async function initDb() {
 
     CREATE INDEX IF NOT EXISTS notes_user_idx   ON notes(user_id);
     CREATE INDEX IF NOT EXISTS cards_user_idx   ON cards(user_id);
+    CREATE TABLE IF NOT EXISTS ai_usage (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      day     DATE NOT NULL,
+      n       INTEGER NOT NULL,
+      PRIMARY KEY (user_id, day)
+    );
+
     CREATE INDEX IF NOT EXISTS tasks_user_idx   ON tasks(user_id);
     CREATE INDEX IF NOT EXISTS quizzes_user_idx ON quizzes(user_id);
   `);
